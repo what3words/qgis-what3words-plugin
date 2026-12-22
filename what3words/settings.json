@@ -19,5 +19,12 @@
     "type": "string",
     "default": "https://api.what3words.com",
     "group": "General"
+    },
+    {"name": "doNotAddV3ToUrl",
+    "label": "Do not add /v3 to API URL",
+    "description": "Send requests directly to the API Base URL, without adding /v3. Enable this only if your API server does not accept /v3 in the URL",
+    "type": "bool",
+    "default": false,
+    "group": "General"
     }
 ]

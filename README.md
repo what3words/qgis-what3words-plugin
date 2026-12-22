@@ -15,6 +15,11 @@ This plugin is compatible with QGIS v3 or later.
 The plugin is documentated [here](https://developer.what3words.com/tools/gis-extensions/qgis)
 
 
+### Use a custom API server
+To use an API server other than `https://api.what3words.com`, open the plugin settings and set **API Base URL**, without a trailing slash.
+
+The plugin adds `/v3` to this URL. If your server does not accept `/v3` in the URL, enable **Do not add /v3 to API URL** (disabled by default).
+
 ## QT designer layout
 To extract the UI from the QT designer, run the following command on the bash
 
