@@ -39,12 +39,32 @@ class GeoCodeException(Exception):
 class what3words(object):
     """what3words API"""
 
-    def __init__(self, apikey='', addressLanguage='', apiBaseUrl='https://api.what3words.com'):
-        # Retrieve the API base URL from the plugin settings
+    def __init__(self, apikey='', addressLanguage='', apiBaseUrl='https://api.what3words.com', doNotAddV3ToUrl=False):
+        """
+        :param apikey: The what3words API key
+        :param addressLanguage: The default language for what3words addresses
+        :param apiBaseUrl: The base URL of the API server, without a trailing slash
+        :param doNotAddV3ToUrl: If True, do not add '/v3' to the request URLs. For API
+            servers that offer the endpoints directly below the base URL (default is False)
+        """
         self.apiBaseUrl = apiBaseUrl
+        self.doNotAddV3ToUrl = doNotAddV3ToUrl
         self.apikey = apikey
         self.addressLanguage = addressLanguage
         self.nam = NetworkAccessManager()
+
+    def buildUrl(self, endpoint):
+        """
+        Build the request URL for an API endpoint.
+
+        '/v3' is added between the base URL and the endpoint, unless doNotAddV3ToUrl is set.
+
+        :param endpoint: The endpoint name, e.g. 'convert-to-3wa'
+        :return: The full URL, without query parameters
+        """
+        if self.doNotAddV3ToUrl:
+            return f"{self.apiBaseUrl}/{endpoint}"
+        return f"{self.apiBaseUrl}/v3/{endpoint}"
 
     def convertToCoordinates(self, words='index.home.raft', format='json'):
         """
@@ -57,7 +77,7 @@ class what3words(object):
         if isinstance(words, list):
             words = "%s.%s.%s" % (words[0], words[1], words[2])
         params = {'words': words, 'format': format}
-        url = f"{self.apiBaseUrl}/v3/convert-to-coordinates"
+        url = self.buildUrl("convert-to-coordinates")
         response_json = self.postRequest(url, params)
 
         if 'square' in response_json:
@@ -85,7 +105,7 @@ class what3words(object):
         """
         coords = "%s,%s" % (lat, lng)
         params = {'coordinates': coords, 'format': format, 'language': language or self.addressLanguage}
-        url = f"{self.apiBaseUrl}/v3/convert-to-3wa"
+        url = self.buildUrl("convert-to-3wa")
         response_json = self.postRequest(url, params)
 
         if 'square' in response_json:
@@ -107,7 +127,7 @@ class what3words(object):
 
         :return: A list of available languages.
         """
-        url = f"{self.apiBaseUrl}/v3/available-languages"
+        url = self.buildUrl("available-languages")
         return self.postRequest(url, dict())
     
     def getGridSection(self, bounding_box, format='json'):
@@ -119,7 +139,7 @@ class what3words(object):
         :return: The grid data from the What3words API.
         """
         params = {'bounding-box': bounding_box, 'format': format}
-        url = f"{self.apiBaseUrl}/v3/grid-section"
+        url = self.buildUrl("grid-section")
         return self.postRequest(url, params)
 
     def autosuggest(self, input_text, format='json', language=None, focus=None, clip_to_country=None, clip_to_bounding_box=None, clip_to_circle=None, clip_to_polygon=None, input_type=None, prefer_land=None, locale=None):
@@ -165,7 +185,7 @@ class what3words(object):
         if locale:
             params['locale'] = locale
 
-        url = f"{self.apiBaseUrl}/v3/autosuggest"
+        url = self.buildUrl("autosuggest")
         return self.postRequest(url, params)
     
     def is_possible_3wa(self, text: str) -> bool:
